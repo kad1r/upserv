@@ -1,0 +1,8 @@
+# Local tool state
+.omc/
+.claude/
+
+# Scan output and server lists can contain host names
+rapor*.json
+report*.json
+servers.txt

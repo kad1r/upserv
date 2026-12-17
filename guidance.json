@@ -1,0 +1,54 @@
+{
+  "osEol": {
+    "server-9200":  { "date": "2026-10-13", "note": "ESU dahil destek bitti, artık güvenlik yaması yayınlanmıyor." },
+    "server-9600":  { "date": "2026-10-13", "note": "ESU dahil destek bitti, artık güvenlik yaması yayınlanmıyor." },
+    "server-14393": { "date": "2027-01-12", "note": "Extended support bu tarihte bitiyor; yükseltme veya ESU planlayın." }
+  },
+  "ioc": [
+    { "task": "WinDefUpd",     "note": "NemesIIS worm, runs as SYSTEM (Microsoft security blog, 2026-12-15)" },
+    { "task": "WinDefUpdBoot", "note": "NemesIIS worm, runs as SYSTEM (Microsoft security blog, 2026-12-15)" }
+  ],
+  "cves": {
+    "CVE-2026-142748": {
+      "alias": "NemesIIS",
+      "requires": "aspnet",
+      "systemWeb": true,
+      "noFixOs": ["server-9200", "server-9600"],
+      "mitigation": [
+        "Hemen yamalanamıyorsa siteye erişimi IP bazında kısıtlayın veya WAF arkasına alın. Geçici önlemdir, yamanın yerine geçmez."
+      ],
+      "postPatch": [
+        "Yamadan sonra sunucuyu yeniden başlatın; iisreset veya app pool recycle yeterli değildir.",
+        "Sunucu yamadan önce internete açıktıysa web.config içindeki machineKey, connection string ve diğer secret'ları yenileyin; web shell, zamanlanmış görev ve Defender exclusion kontrolü yapın."
+      ],
+      "refs": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748",
+        "https://www.microsoft.com/en-us/security/blog/2026/12/11/critical-asp-net-iis-vulnerabilities-exploitation-mitigation-microsoft-defender-guidance/"
+      ]
+    },
+    "CVE-2026-105519": {
+      "alias": "IIS path equivalence",
+      "requires": "iis",
+      "noFixOs": ["server-9200", "server-9600"],
+      "mitigation": [
+        "Yamanın yerine geçen bir ayar yok. Forms authentication veya URL authorization kullanan siteler önceliklidir."
+      ],
+      "postPatch": [
+        "Bu yama .NET (NemesIIS) yamasından ayrıdır; ikisini birlikte kurup sunucuyu bir kez yeniden başlatın."
+      ],
+      "refs": ["https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519"]
+    },
+    "CVE-2026-145705": {
+      "alias": "IIS2Bleed",
+      "requires": "httpsys",
+      "noFixOs": ["server-9200", "server-9600"],
+      "mitigation": [
+        "Hemen yamalanamıyorsa HTTP/2 ve HTTP/3'ü kapatıp sunucuyu yeniden başlatın (gRPC bozulur, tüm HTTP.sys servislerini etkiler): 'EnableHttp2Tls','EnableHttp2Cleartext','EnableHttp3' | ForEach-Object { New-ItemProperty 'HKLM:\\SYSTEM\\CurrentControlSet\\Services\\HTTP\\Parameters' -Name $_ -Value 0 -PropertyType DWord -Force }"
+      ],
+      "postPatch": [
+        "web.config içinde sabit machineKey varsa sızmış olabilir; yamadan sonra yenileyin."
+      ],
+      "refs": ["https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705"]
+    }
+  }
+}
